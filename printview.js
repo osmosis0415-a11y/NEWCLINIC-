@@ -34,13 +34,19 @@ function render(o){css();var ov=document.getElementById('pvOv');if(!ov){ov=docum
   var fit=function(){var a=ov.querySelector('.pvs').clientWidth-16,z=Math.min(1,a/W);page.style.zoom=z};fit();window.addEventListener('resize',fit);
   ov.querySelector('[data-x]').onclick=close;ov.querySelector('[data-p]').onclick=function(){o.print()};
   [].forEach.call(ov.querySelectorAll('[data-z]'),function(b){b.onclick=function(){o.onPaper(b.dataset.z)}})}
-function printDoc(d){var h=host();shadowInto(h,d.css,d.body);var st=document.getElementById('pvPage');if(!st){st=document.createElement('style');st.id='pvPage';document.head.appendChild(st)}
+function printDoc(d){css();var h=host();shadowInto(h,d.css,d.body);var st=document.getElementById('pvPage');if(!st){st=document.createElement('style');st.id='pvPage';document.head.appendChild(st)}
   st.textContent='@media print{'+(d.page||'@page{size:A4;margin:10mm}')+'html,body{margin:0!important;padding:0!important;background:#fff!important}}';
   var ov=document.getElementById('pvOv');setTimeout(function(){try{window.print()}catch(e){alert('Printing is not available in this browser. Open the app in Chrome or Safari.')}},60)}
+/* Default: go straight to the browser's own print preview (real separate pages, page count, paper,
+   printer). The app's own scrolling preview is kept only if chosen: localStorage scc_pv = 'app'. */
+function own(){try{return localStorage.getItem('scc_pv')==='app'}catch(e){return false}}
+addEventListener('afterprint',function(){if(!document.getElementById('pvOv')){var h=document.getElementById('pvHost');if(h)h.remove();var p=document.getElementById('pvPage');if(p)p.remove()}});
 var PrintView={
  open:function(html,o){o=o||{};var d=parse(html),paper=/A5/i.test(d.size)?'A5':/80mm/.test(d.size)?'80mm':'A4';
+   if(!own()){cur={d:d};printDoc(d);o.onPrint&&o.onPrint();return}
    cur={d:d};render({title:o.title||d.title,paper:paper,css:d.css,body:d.body,margins:d.margin.split(/\s+/).map(function(x){return x}).join(' '),onPaper:o.onPaper,print:function(){printDoc(d);o.onPrint&&o.onPrint()}})},
- node:function(html,o){o=o||{};render({title:o.title,paper:o.paper||'A4',node:html,margins:o.margins||'8mm',print:function(){o.print&&o.print()}})},
- close:close,isOpen:function(){return !!document.getElementById('pvOv')}};
+ node:function(html,o){o=o||{};if(!own()){o.print&&o.print();return}render({title:o.title,paper:o.paper||'A4',node:html,margins:o.margins||'8mm',print:function(){o.print&&o.print()}})},
+ close:close,isOpen:function(){return !!document.getElementById('pvOv')},
+ setMode:function(m){try{localStorage.setItem('scc_pv',m==='app'?'app':'native')}catch(e){}}};
 window.PrintView=PrintView;
 })();

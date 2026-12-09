@@ -1,7 +1,7 @@
 // Offline cache for the clinic app. Everything the app needs is stored on
 // the phone at install; later visits load from the cache and refresh it
 // quietly in the background when there is a connection.
-const C='newclinic-v5';
+const C='newclinic-v6';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
  './vendor/icons.js','./vendor/dialogs.js','./vendor/qrcode.min.js','./vendor/html5-qrcode.min.js',
  './vendor/jspdf.umd.min.js','./vendor/PlusJakartaSans.woff2','./cloudsync.js','./status.html','./rxpad.js','./printview.js','./mailbackup.js','./privacy.html','./saferefresh.js','./rxdock.js','./peddose.js','./kioskmode.js','./rxalerts.js','./learn.js','./followup.js','./specialty.js','./compliance.js','./ns.js','./terms.html','./dpa.html'];

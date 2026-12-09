@@ -52,6 +52,7 @@ CDSCO's Guidance on Medical Device Software (July 2026) can treat software that 
 - Any change beyond this (automatic suggestions, AI, patient-specific risk scores) needs a regulatory assessment first.
 
 ## Changelog
+- **newclinic-v6 (10 Dec 2026):** Print goes straight to the browser's print preview (same fix as SKINCARECLINIC clinic-v77).
 - **newclinic-v5 (10 Dec 2026):** specialty.js: activation code locks the specialty (18 specialties); followup.js gains specialty plan lists and fixed-date schedules (IAP vaccination, WHO ANC with EDD, postnatal, post-op, post-cataract).
 - **newclinic-v4 (10 Dec 2026):** followup.js (free follow-up reminders: due/missed lists, call and SMS links, follow-up plans on the Rx pad, follow-up rate); privacy notice mentions reminders; onDraw hooks keep each other's flags.
 - **newclinic-v3 (10 Dec 2026):** separate storage from SKINCARECLINIC on the same origin (ns.js, NewClinicDB, NewClinic_ backups, SW cache clean-up limited to newclinic-*). Before this, v1–v2 opened the live clinic's saved data in the same browser.
