@@ -62,6 +62,7 @@ CDSCO's Guidance on Medical Device Software (July 2026) can treat software that 
 - Any change beyond this (automatic suggestions, AI, patient-specific risk scores) needs a regulatory assessment first.
 
 ## Changelog
+- **newclinic-v12 (10 Dec 2026):** prescription sets can be filled outside the app in a spreadsheet and imported (paste cells or upload CSV; one row per medicine; blank Diagnosis continues the set above); export current sets as CSV.
 - **newclinic-v11 (10 Dec 2026):** rxsets.js prescription-sets form; rxpad.js exposes `RxPad.builtIn()` and `RxPad.lists()`.
 - **newclinic-v10 (10 Dec 2026):** patient Sugar & BP Logbook app (/patient/) with Google sign-in and encrypted sharing; logbook.js viewer in the clinic app.
 - **newclinic-v9 (10 Dec 2026):** smsauto.js: free automatic follow-up SMS via SMS Gateway for Android; privacy notice and DPA updated.

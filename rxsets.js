@@ -50,11 +50,11 @@ function list(filter){var S_=sets(),G=groups(),done=0,total=0;G.forEach(function
    G.map(function(g){var items=g[1].filter(function(d){return!filter||up(d).indexOf(up(filter))>=0});if(!items.length)return'';
      return'<div class="card"><div class="q">'+esc(g[0])+'</div>'+items.map(function(d){var k=findSet(d);return'<div class="dx" data-dx="'+esc(d)+'"><span>'+esc(d)+'</span><span class="'+(k?'ok':'no')+'">'+(k?'✓ '+(S_[k].m||[]).length+' medicines':'＋ Fill')+'</span></div>'}).join('')+'</div>'}).join('')+
    (custom.length?'<div class="card"><div class="q">Your other sets</div>'+custom.map(function(k){return'<div class="dx" data-k="'+esc(k)+'"><span>'+esc(k)+'</span><span class="ok">✓ '+(S_[k].m||[]).length+' medicines</span></div>'}).join('')+'</div>':'')+
-   '<div class="card"><button class="pb" id="rsNew">＋ New set for another diagnosis</button></div></div>');
+   '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pb" id="rsNew">＋ New set for another diagnosis</button><button class="sb" id="rsImp">⬆ Import from sheet</button><button class="sb" id="rsExp2">⬇ Export CSV</button></div></div>');
   o.querySelector('#rsX').onclick=close;var f=o.querySelector('#rsF');f.oninput=function(){var v=f.value,p=f.selectionStart;list(v);var n=document.getElementById('rsF');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
   o.querySelectorAll('[data-dx]').forEach(function(e){e.onclick=function(){form(e.dataset.dx)}});
   o.querySelectorAll('[data-k]').forEach(function(e){e.onclick=function(){var s=sets()[e.dataset.k];form(s.dx,e.dataset.k)}});
-  o.querySelector('#rsNew').onclick=function(){form('')}}
+  o.querySelector('#rsNew').onclick=function(){form('')};o.querySelector('#rsImp').onclick=importUI;o.querySelector('#rsExp2').onclick=exportCSV}
 
 /* ---------- the form ---------- */
 function form(dx,keyName){var S_=sets(),k=keyName||findSet(dx),cur=k?JSON.parse(JSON.stringify(S_[k])):{dx:up(dx),m:[],inv:'',adv:'',review:'',cc:''},bi=builtinFor(dx),Ls=L_();
@@ -88,6 +88,41 @@ function form(dx,keyName){var S_=sets(),k=keyName||findSet(dx),cur=k?JSON.parse(
     var name=k||nameFor(cur.dx),all=Object.assign({},sets());if(k&&k!==name)delete all[k];all[name]=cur;store(all);try{L('Prescription set saved: '+name)}catch(e){}list()};
   var dl=o.querySelector('#rsDel');if(dl)dl.onclick=function(){if(!confirm('Delete this set?'))return;var all=Object.assign({},sets());delete all[k];store(all);try{L('Prescription set deleted: '+k)}catch(e){}list()}}
 
+/* ---------- import from a spreadsheet (filled outside the app) ----------
+   One row per medicine. Columns (any order, header row required):
+   Diagnosis | Form | Generic name | Strength | Dose | When | Duration | Note | Investigations | Advice | Review (days) | Complaints
+   Rows with the same Diagnosis make one set. Investigations/Advice/Review/Complaints can be on any row of that diagnosis.
+   Paste cells copied from Google Sheets / Excel (tab-separated) or upload a .csv file. */
+var COLS={dx:/^diag/i,f:/^form/i,g:/^generic|^medicine|^drug/i,s:/^strength/i,d:/^dose/i,t:/^when|^timing/i,u:/^duration|^days$/i,n:/^note/i,inv:/^invest/i,adv:/^advice/i,rv:/^review/i,cc:/^complaint|^c\/o|^findings/i};
+function parseTable(txt){txt=String(txt||'').replace(/^\uFEFF/,'').replace(/\r/g,'');var tab=txt.indexOf('\t')>=0,rows=[],cur=[],f='',q=false,i,c,sep=tab?'\t':',';
+  for(i=0;i<txt.length;i++){c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&f==='')q=true;else if(c===sep){cur.push(f);f=''}else if(c==='\n'){cur.push(f);rows.push(cur);cur=[];f=''}else f+=c}
+  if(f!==''||cur.length){cur.push(f);rows.push(cur)}return rows.filter(function(r){return r.some(function(x){return String(x).trim()})})}
+function importRows(rows){if(rows.length<2)throw new Error('Need a header row and at least one medicine row');var h=rows[0].map(function(x){return String(x).trim()}),ix={};
+  Object.keys(COLS).forEach(function(k){ix[k]=h.findIndex(function(x){return COLS[k].test(x)})});if(ix.dx<0||ix.g<0)throw new Error('Columns "Diagnosis" and "Generic name" are required');
+  var out={},Ls=L_(),warn=[],last='';
+  rows.slice(1).forEach(function(r,n){var v=function(k){return ix[k]>=0?String(r[ix[k]]||'').trim():''},dx=up(v('dx'))||last;if(!dx)return;last=dx;var o=out[dx]=out[dx]||{dx:dx,m:[],inv:'',adv:'',review:'',cc:''};
+    if(v('inv'))o.inv=v('inv');if(v('adv'))o.adv=v('adv');if(v('cc'))o.cc=v('cc');var rv=parseInt(v('rv'),10);if(rv>0)o.review=String(rv);
+    var g=up(v('g'));if(!g)return;var f=up(v('f')),d=v('d'),t=v('t');
+    if(f&&Ls.forms.indexOf(f)<0){warn.push('Row '+(n+2)+': form "'+f+'" kept as written');}
+    o.m.push([f,g,up(v('s')),d,t,v('u'),v('n')])});
+  return{sets:out,warn:warn}}
+function csvCell(x){x=String(x==null?'':x);return/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+function exportCSV(){var S_=sets(),rows=[['Diagnosis','Form','Generic name','Strength','Dose','When','Duration','Note','Investigations','Advice','Review (days)','Complaints']];
+  Object.keys(S_).forEach(function(k){var t=S_[k];(t.m.length?t.m:[['','','','','','','']]).forEach(function(m,i){rows.push([t.dx,m[0],m[1],m[2],m[3],m[4],m[5],m[6]||'',i?'':t.inv||'',i?'':t.adv||'',i?'':t.review||'',i?'':t.cc||''])})});
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\n')],{type:'text/csv'}));a.download='prescription-sets.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}
+function importUI(){var o=ov('<div class="bar"><b>⬆ Import prescription sets</b><button class="sb" id="rsB">← Back</button></div><div class="w">'+
+   '<div class="card hd"><h1>Import from a spreadsheet</h1><div style="color:#5f6368;font-size:14px">Fill the "Prescription sets" sheet outside the app (one row per medicine), then either <b>select all the cells and copy</b> and paste below, or upload a <b>.csv</b> file (Google Sheets: File → Download → CSV).</div></div>'+
+   '<div class="card"><div class="q">Paste cells here</div><textarea id="rsTxt" rows="8" placeholder="Diagnosis\tForm\tGeneric name\t..."></textarea><div style="margin-top:10px">or <input type="file" id="rsFile" accept=".csv,text/csv,text/plain" style="width:auto;border:0"></div></div>'+
+   '<div class="card"><button class="pb" id="rsGo">Check & import</button> <button class="sb" id="rsExp">⬇ Download current sets as CSV</button></div><div id="rsRes"></div></div>');
+  o.querySelector('#rsB').onclick=function(){list()};o.querySelector('#rsExp').onclick=exportCSV;
+  o.querySelector('#rsFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){o.querySelector('#rsTxt').value=r.result};r.readAsText(f)};
+  o.querySelector('#rsGo').onclick=function(){var res=o.querySelector('#rsRes'),R;try{R=importRows(parseTable(o.querySelector('#rsTxt').value))}catch(e){res.innerHTML='<div class="card" style="color:#d93025">'+esc(e.message)+'</div>';return}
+    var keys=Object.keys(R.sets).filter(function(k){return R.sets[k].m.length}),S_=sets(),clash=keys.filter(function(dx){return findSet(dx)});
+    if(!keys.length){res.innerHTML='<div class="card" style="color:#d93025">No medicines found. Check that the "Generic name" column is filled.</div>';return}
+    res.innerHTML='<div class="card"><div class="q">Found '+keys.length+' sets</div>'+keys.map(function(dx){var t=R.sets[dx];return'<div class="dx" style="cursor:default"><span><b>'+esc(dx)+'</b><br><small>'+t.m.map(function(m){return esc((m[0]?m[0]+' ':'')+m[1]+(m[2]?' '+m[2]:''))}).join(', ')+'</small></span><span class="'+(findSet(dx)?'no':'ok')+'">'+(findSet(dx)?'replaces existing':'new')+'</span></div>'}).join('')+
+      (R.warn.length?'<p style="color:#b45309;font-size:12px">'+R.warn.slice(0,10).map(esc).join('<br>')+'</p>':'')+'<button class="pb" id="rsOk" style="margin-top:10px">Import '+keys.length+' sets'+(clash.length?' ('+clash.length+' replace existing)':'')+'</button></div>';
+    o.querySelector('#rsOk').onclick=function(){var all=Object.assign({},sets());keys.forEach(function(dx){var k=findSet(dx)||nameFor(dx);all[k]=R.sets[dx]});store(all);try{L('Prescription sets imported: '+keys.length)}catch(e){}list()}}}
+
 /* ---------- entry points ---------- */
 function addButton(){var g=document.querySelector('#set .grid');if(!g||document.getElementById('rsBtn'))return;
   var b=document.createElement('button');b.id='rsBtn';b.type='button';b.className='g';b.textContent='📋 Prescription sets (pre-prescriptions)';b.onclick=function(){list()};g.appendChild(b)}
@@ -98,5 +133,5 @@ function hook(){if(!window.RxPad)return false;var cur=RxPad.onDraw;if(cur&&cur._
   var f=function(root,rx,api){if(cur)try{cur(root,rx,api)}catch(e){console.warn(e)}try{onDraw(root,rx,api)}catch(e){console.warn('rxsets',e)}};
   f._rs=1;if(cur)for(var k in cur)if(k.charAt(0)==='_')f[k]=1;RxPad.onDraw=f;return true}
 setTimeout(hook,130);setInterval(function(){if(window.RxPad&&RxPad.onDraw&&!RxPad.onDraw._rs)hook()},3000);
-window.RxSets={open:function(){list()},form:form,DERM:DERM};
+window.RxSets={open:function(){list()},form:form,DERM:DERM,parseTable:parseTable,importRows:importRows,importUI:importUI,exportCSV:exportCSV};
 })();
