@@ -127,5 +127,5 @@ function boot(){wrapMeta();bar()}
 addEventListener('scc-unlocked',function(){setTimeout(function(){wrapMeta();prune();bar()},1800)});
 setInterval(function(){try{bar()}catch(e){}},60000);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.FollowUp={items:items,lists:lists,rate:rate,panel:panel,msg:msg};
+window.FollowUp={items:items,lists:lists,rate:rate,panel:panel,msg:msg,status:status,eff:eff,bar:bar,save:save};
 })();

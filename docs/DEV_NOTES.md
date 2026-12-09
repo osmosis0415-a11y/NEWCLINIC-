@@ -30,6 +30,7 @@ Rule: one feature per session; every release bumps the cache name in `sw.js` and
 | `vitals.js` | 🩺 Vitals & labs card on the Rx pad; fields by specialty (`BY`), saved as `rx.vit`, printed via `rx.vitTxt` (rxpad.js prints it under C/O); trend sparklines from the patient's earlier Rx. Numbers only. |
 | `growth.js` | Paediatrics only: DOB (`rx.dob`), growth chart from `rx.vit.wt/ht/hc` (WHO −2/0/+2 SD curves only if `who-growth.json` is present: `{wfa|lhfa|hcfa:{boys|girls:[[month,-3,-2,0,+2,+3],...]}}` from the official WHO tables), printable IAP vaccination card (`rx.vax`, merged across visits). Verify the schedule against current IAP ACVIP. |
 | `anc.js` | OBG only: LMP / dating-scan EDD, GA, per-visit fundal height/FHR/oedema/urine (`rx.anc`), labs & scans carried across visits, printable antenatal card (all visits of this pregnancy). |
+| `smsauto.js` | Automatic follow-up SMS through the clinic's own Android phone/SIM with the open-source SMS Gateway for Android app (sms-gate.app). Cloud mode `https://api.sms-gate.app/3rdparty/v1/messages` or this-phone mode `http://127.0.0.1:8080/message` (both in the CSP). ONE sender device (Admin → 📲), once a day after the set time: day-before (or same-day) reminders + optional one missed reminder (due+2 d); marks `S.fu[key].auto/autoMiss`; daily cap + pause between SMS; credentials only in that device's localStorage. Listed as a sub-processor in dpa.html. |
 | `terms.html`, `dpa.html` | Draft Terms of Service and Data Processing Agreement (placeholders in yellow; lawyer review before use). Versions in `compliance.js` (`TERMS_VER`, `DPA_VER`). |
 | `sw.js` | Offline cache. **Bump `C` on every release.** Add any new file to `FILES`. Accepts the message `'skip'` (skipWaiting). |
 | `vendor/` | Local copies of html5-qrcode, jsPDF, qrcodejs, icons, dialogs (Swal-like, classes `sw-pop`, `sw-ok`, `sw-no`), font. |
@@ -58,6 +59,7 @@ CDSCO's Guidance on Medical Device Software (July 2026) can treat software that 
 - Any change beyond this (automatic suggestions, AI, patient-specific risk scores) needs a regulatory assessment first.
 
 ## Changelog
+- **newclinic-v9 (10 Dec 2026):** smsauto.js: free automatic follow-up SMS via SMS Gateway for Android; privacy notice and DPA updated.
 - **newclinic-v8 (10 Dec 2026):** fixes from a 17-specialty × 15-patient simulation: eye/ear DROPS no longer counted as systemic antibiotics in Eye/ENT clinics; follow-up rate counts every prescription's due dates (`items(true)`), not only each patient's latest plan.
 - **newclinic-v7 (10 Dec 2026):** vitals & lab trends (vitals.js), paediatric growth chart + vaccination card (growth.js), antenatal card (anc.js); all Rx-pad hooks copy every `_flag` from the previous hook so none is wrapped twice.
 - **newclinic-v6 (10 Dec 2026):** Print goes straight to the browser's print preview (same fix as SKINCARECLINIC clinic-v77).
