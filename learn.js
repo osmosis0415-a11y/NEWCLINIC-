@@ -64,7 +64,7 @@ function onDraw(root,rx,api){
 }
 function hook(){if(!window.RxPad)return false;var cur=RxPad.onDraw;if(cur&&cur._lrn)return true;
   var f=function(root,rx,api){if(cur)try{cur(root,rx,api)}catch(e){console.warn(e)}try{onDraw(root,rx,api)}catch(e){console.warn('learn',e)}};
-  f._lrn=1;if(cur&&cur._rxal)f._rxal=1;RxPad.onDraw=f;return true}
+  f._lrn=1;if(cur){if(cur._rxal)f._rxal=1;if(cur._fu)f._fu=1};RxPad.onDraw=f;return true}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(hook,50)});else setTimeout(hook,50);
 setInterval(function(){if(window.RxPad&&RxPad.onDraw&&!RxPad.onDraw._lrn)hook()},3000);
 
