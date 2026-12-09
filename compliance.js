@@ -164,12 +164,11 @@ function processing(){
 async function settings(){var c=C();
   var r=await Swal.fire({title:'Consent & retention',html:'<div style="text-align:left;font-size:.82rem">'+
    '<label>Consent at registration</label><select id="cm" class="swal2-select" style="width:100%"><option value="tick"'+(c.mode==='tick'?' selected':'')+'>Tick box required (recommended)</option><option value="notice"'+(c.mode==='notice'?' selected':'')+'>Notice only (printed notice; consent not ticked)</option></select>'+
-   '<label style="display:flex;gap:.5rem;margin:.6rem 0"><input type="checkbox" id="crs"'+(c.research?' checked':'')+'> Ask optional consent for anonymised research use</label>'+
    '<label>Privacy contact (printed on the notice)</label><input id="ccn" class="swal2-input" placeholder="Name" value="'+e(c.contactName||'')+'"><input id="ccp" class="swal2-input" inputmode="tel" placeholder="Phone" value="'+e(c.contactPhone||'')+'">'+
    '<label>Keep patient identity for (years)</label><input id="cy" class="swal2-input" type="number" min="3" max="30" value="'+c.years+'">'+
    '<p class="m" style="font-size:.74rem">Minimum 3 years (medical record keeping). After this, names and mobiles are removed automatically; clinical data stays without identity.</p></div>',
    showCancelButton:true,confirmButtonText:'Save',showDenyButton:true,denyButtonText:'Run clean-up now',
-   preConfirm:function(){return{contactName:el('ccn').value.trim(),contactPhone:el('ccp').value.trim(),mode:el('cm').value,research:el('crs').checked,years:Math.max(3,Math.min(30,+el('cy').value||3))}}});
+   preConfirm:function(){return{contactName:el('ccn').value.trim(),contactPhone:el('ccp').value.trim(),mode:el('cm').value,research:false,years:Math.max(3,Math.min(30,+el('cy').value||3))}}});
   if(r.isConfirmed){Object.assign(c,r.value);c.at=Date.now();save();share();log('settings: consent '+c.mode+', retention '+c.years+'y');toastI('Saved')}
   if(r.isDenied){var n=await retention(true);Swal.fire({icon:'success',title:'Clean-up done',text:n+' old records anonymised.'})}}
 

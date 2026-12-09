@@ -1,10 +1,10 @@
 // Offline cache for the clinic app. Everything the app needs is stored on
 // the phone at install; later visits load from the cache and refresh it
 // quietly in the background when there is a connection.
-const C='newclinic-v1';
+const C='newclinic-v2';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
  './vendor/icons.js','./vendor/dialogs.js','./vendor/qrcode.min.js','./vendor/html5-qrcode.min.js',
- './vendor/jspdf.umd.min.js','./vendor/PlusJakartaSans.woff2','./cloudsync.js','./status.html','./rxpad.js','./printview.js','./mailbackup.js','./privacy.html','./saferefresh.js','./rxdock.js','./peddose.js','./kioskmode.js','./rxalerts.js','./compliance.js','./terms.html','./dpa.html'];
+ './vendor/jspdf.umd.min.js','./vendor/PlusJakartaSans.woff2','./cloudsync.js','./status.html','./rxpad.js','./printview.js','./mailbackup.js','./privacy.html','./saferefresh.js','./rxdock.js','./peddose.js','./kioskmode.js','./rxalerts.js','./learn.js','./compliance.js','./terms.html','./dpa.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
