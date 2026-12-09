@@ -32,10 +32,11 @@ function save(){try{commit()}catch(e){}try{S.rxMetaAt=Date.now();window.CloudSyn
 function log(t){try{L('Follow-up: '+t)}catch(e){}}
 
 /* ---------- due items ---------- */
-function items(){var out=[],seen={},R=recs();
+function items(every){var out=[],seen={},R=recs();
   // newest prescription per patient wins: an older plan is replaced when the patient gets a new Rx
   var latest={};R.forEach(function(r){if(!r||!r.p||r.anon)return;var id=dig(r.p.phone)||up(r.p.name).trim();if(!id)return;if(!latest[id]||(r.date||'')>(latest[id].date||''))latest[id]=r});
-  Object.keys(latest).forEach(function(id){var r=latest[id],dates=[];
+  var src=every?R.filter(function(r){return r&&r.p&&!r.anon&&(dig(r.p.phone)||up(r.p.name).trim())}).map(function(r){return{r:r,id:dig(r.p.phone)||up(r.p.name).trim()}}):Object.keys(latest).map(function(id){return{r:latest[id],id:id}});
+  src.forEach(function(o){var r=o.r,id=o.id,dates=[];
     if(r.fu&&r.fu.sch&&SCHED[r.fu.sch]&&r.fu.a){SCHED[r.fu.sch].off.forEach(function(o){var d=add(r.fu.a,o);if(d>r.date)dates.push(d)})}
     else if(r.fu&&r.fu.e>0&&r.fu.n>0){for(var k=1;k<=Math.min(r.fu.n,24);k++)dates.push(add(r.date,r.fu.e*k))}
     else if(+r.review>0)dates.push(add(r.date,+r.review));
@@ -49,7 +50,7 @@ function lists(){var t=td(),L={today:[],missed:[],week:[],all:[]};
   items().forEach(function(it){var s=status(it);if(s==='stop')return;var d=eff(it),n=diff(d,t);it.st=s;it.d=d;L.all.push(it);if(s==='came')return;
     if(n>=0&&n<=1)L.today.push(it);else if(n<0&&n>=-30)L.missed.push(it);else if(n>1&&n<=7)L.week.push(it)});
   var by=function(a,b){return a.d<b.d?-1:a.d>b.d?1:0};L.today.sort(by);L.missed.sort(by);L.week.sort(by);return L}
-function rate(){var t=td(),due=0,ok=0;items().forEach(function(it){var n=diff(eff(it),t);if(n<-3&&n>=-33&&status(it)!=='stop'){due++;if(status(it)==='came')ok++}});return{due:due,ok:ok,pct:due?Math.round(ok/due*100):null}}
+function rate(){var t=td(),due=0,ok=0;items(true).forEach(function(it){var n=diff(eff(it),t);if(n<-3&&n>=-33&&status(it)!=='stop'){due++;if(status(it)==='came')ok++}});return{due:due,ok:ok,pct:due?Math.round(ok/due*100):null}}
 
 /* ---------- message (no diagnosis, no medicines) ---------- */
 function msg(it){var c={};try{c=S.cfg||{}}catch(e){}var nm=String(it.rx.p.name||'').split(' ')[0]||'',cl=c.name||'the clinic',ph=c.phone||'';

@@ -47,7 +47,8 @@ function days(u){u=up(u);var m=u.match(/(\d+(?:\.\d+)?)\s*(D|DAY|W|WK|WEEK|M|MON
 /* Returns the list of checks for one prescription. Each: {id, key, lvl, t, src} */
 function evaluate(rx){var out=[],sysAbx=[];
   (rx.m||[]).forEach(function(m,i){var g=up(m.g),f=up(m.f),note=up(m.n)+' '+up(rx.adv),d=days(m.u);if(!g)return;
-    var top=TOPICAL.test(f)||(!f&&/CREAM|OINT|GEL|LOTION/.test(g)),sys=SYSTEMIC.test(f);
+    var local=f==='DROPS'&&window.SPEC_CUR&&/^(eye|ent)$/.test(window.SPEC_CUR.id); // eye/ear drops are not systemic
+    var top=TOPICAL.test(f)||(!f&&/CREAM|OINT|GEL|LOTION/.test(g)),sys=SYSTEMIC.test(f)&&!local;
     if(top){var c=steroidClass(g);
       if(c==='super-potent')out.push({id:'R1',key:'R1|'+g,i:i,lvl:SITE.test(note)?'hi':'mid',t:g+': super-potent topical steroid. Usually avoided on face, folds and genitals; usual course is short (often ≤2 weeks) with review.'+(SITE.test(note)?' Note mentions a thin-skin site.':''),src:'Standard topical steroid potency classification (e.g. BNF); IADVL guidance on topical steroid use'});
       else if(c==='potent'&&SITE.test(note))out.push({id:'R2',key:'R2|'+g,i:i,lvl:'mid',t:g+': potent steroid with a thin-skin site in the note (face/folds/genitals).',src:'Standard topical steroid potency classification'});

@@ -58,6 +58,7 @@ CDSCO's Guidance on Medical Device Software (July 2026) can treat software that 
 - Any change beyond this (automatic suggestions, AI, patient-specific risk scores) needs a regulatory assessment first.
 
 ## Changelog
+- **newclinic-v8 (10 Dec 2026):** fixes from a 17-specialty × 15-patient simulation: eye/ear DROPS no longer counted as systemic antibiotics in Eye/ENT clinics; follow-up rate counts every prescription's due dates (`items(true)`), not only each patient's latest plan.
 - **newclinic-v7 (10 Dec 2026):** vitals & lab trends (vitals.js), paediatric growth chart + vaccination card (growth.js), antenatal card (anc.js); all Rx-pad hooks copy every `_flag` from the previous hook so none is wrapped twice.
 - **newclinic-v6 (10 Dec 2026):** Print goes straight to the browser's print preview (same fix as SKINCARECLINIC clinic-v77).
 - **newclinic-v5 (10 Dec 2026):** specialty.js: activation code locks the specialty (18 specialties); followup.js gains specialty plan lists and fixed-date schedules (IAP vaccination, WHO ANC with EDD, postnatal, post-op, post-cataract).
