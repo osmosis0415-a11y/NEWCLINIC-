@@ -269,5 +269,6 @@ function print(rx,paperOverride){
   var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   var d=f.contentWindow.document;d.open();d.write(html);d.close();
   setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){alert('Printing is not available on this device.')}setTimeout(function(){f.remove()},60000)},400)})}
+RxPad.builtIn=function(){return TPL};RxPad.lists=function(){return{forms:FORMS,doses:DOSES,times:TIMES}};
 window.RxPad=RxPad;
 })();
