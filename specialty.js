@@ -77,7 +77,7 @@ function apply(){if(!LIC)return;var sp=SPEC[LIC.s];window.SPEC_CUR=Object.assign
   banner()}
 function hookRx(){if(!window.RxPad)return;var cur=RxPad.onDraw;if(cur&&cur._sp)return;
   var f=function(root,rx,api){if(cur)try{cur(root,rx,api)}catch(e){console.warn(e)}try{var dx=root.querySelector('#rxDx');if(dx&&window.SPEC_CUR)dx.setAttribute('list','spDx')}catch(e){}};
-  f._sp=1;if(cur){['_rxal','_lrn','_fu'].forEach(function(k){if(cur[k])f[k]=1})}RxPad.onDraw=f}
+  f._sp=1;if(cur)for(var k in cur)if(k.charAt(0)==='_')f[k]=1;RxPad.onDraw=f}
 setInterval(function(){if(window.RxPad&&RxPad.onDraw&&!RxPad.onDraw._sp)hookRx()},3000);
 
 /* ---------- block new registrations only after expiry + grace ---------- */

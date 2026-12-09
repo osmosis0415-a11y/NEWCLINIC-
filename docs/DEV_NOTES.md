@@ -27,6 +27,9 @@ Rule: one feature per session; every release bumps the cache name in `sw.js` and
 | `learn.js` | Learning from the clinic's own daily use (on-device, no research): usual Rx for a diagnosis (meds in ≥40% of past Rx with that dx, ≥3 Rx), usual strength/dose/duration per medicine (≥2 uses), learned minutes per patient (median call→complete, 14 days, ≥20 visits) shown on Reception. Admin portal → 🧠 Learning toggles (localStorage `scc_learn`). Chains `RxPad.onDraw` (flags `_lrn`, keeps `_rxal`). API `Learn.*`. |
 | `followup.js` | Free follow-up reminders. Due dates from Rx "Review after" or a follow-up plan picked on the Rx pad (`rx.fu={e:days,n:times}`; newest Rx per patient wins). Reception bar → panel: due today/tomorrow, missed (30 d), next 7 d; 📞 tel: and 💬 sms: links (clinic phone's own plan), Reached / No answer / New date / Stop (`S.fu`, keyed rxId|date, no names; synced via metaPut, kept 120 d). "Came" = visit with same mobile (or name) from 3 days before due. Messages never include diagnosis/medicines. API `FollowUp.*`. |
 | `specialty.js` | Signed activation code (ECDSA P-256; public key in the file, private key ONLY in the provider's offline LICENCE-GENERATOR-PRIVATE.html, never in this repo). Payload {c clinic, s specialty, t plan, e expiry, i id, d issued}. Locks the specialty: follow-up plans + fixed schedules (IAP vaccination, WHO ANC, postnatal, post-op, cataract), diagnosis quick-picks (datalist `spDx`), built-in derm Rx templates only for derm. Activation screen until a valid code; licence syncs to other devices via metaPut and is re-verified. After expiry + 15 days, only new registrations stop. Client-side lock: a programmer editing the code can remove it. 18 specialties in `SPEC`. API `Licence.*`. |
+| `vitals.js` | 🩺 Vitals & labs card on the Rx pad; fields by specialty (`BY`), saved as `rx.vit`, printed via `rx.vitTxt` (rxpad.js prints it under C/O); trend sparklines from the patient's earlier Rx. Numbers only. |
+| `growth.js` | Paediatrics only: DOB (`rx.dob`), growth chart from `rx.vit.wt/ht/hc` (WHO −2/0/+2 SD curves only if `who-growth.json` is present: `{wfa|lhfa|hcfa:{boys|girls:[[month,-3,-2,0,+2,+3],...]}}` from the official WHO tables), printable IAP vaccination card (`rx.vax`, merged across visits). Verify the schedule against current IAP ACVIP. |
+| `anc.js` | OBG only: LMP / dating-scan EDD, GA, per-visit fundal height/FHR/oedema/urine (`rx.anc`), labs & scans carried across visits, printable antenatal card (all visits of this pregnancy). |
 | `terms.html`, `dpa.html` | Draft Terms of Service and Data Processing Agreement (placeholders in yellow; lawyer review before use). Versions in `compliance.js` (`TERMS_VER`, `DPA_VER`). |
 | `sw.js` | Offline cache. **Bump `C` on every release.** Add any new file to `FILES`. Accepts the message `'skip'` (skipWaiting). |
 | `vendor/` | Local copies of html5-qrcode, jsPDF, qrcodejs, icons, dialogs (Swal-like, classes `sw-pop`, `sw-ok`, `sw-no`), font. |
@@ -45,6 +48,9 @@ Rule: one feature per session; every release bumps the cache name in `sw.js` and
 ## Test before every push
 Headless Chrome at 360 px: first-time setup → walk-in → token slip → backup → restore on a fresh profile. No console errors, no CSP violations.
 
+## Rx pad hooks
+Modules add cards via `RxPad.onDraw`. Each wraps the current hook, sets its own `_flag` and copies all existing `_flags`, and re-hooks every 3 s if its flag is missing (peddose.js replaces the hook on load). Always copy flags in new modules.
+
 ## Clinical checks and medical-device rules (read before changing rxalerts.js)
 CDSCO's Guidance on Medical Device Software (July 2026) can treat software that supports or drives clinical decisions as a medical device. To stay administrative/informational:
 - Rules are fixed and versioned (`VER`). No AI or self-changing thresholds. "Learning" = the clinic's own Admin classifying unknown medicines and the provider reviewing feedback, then shipping a new tested rules version.
@@ -52,6 +58,7 @@ CDSCO's Guidance on Medical Device Software (July 2026) can treat software that 
 - Any change beyond this (automatic suggestions, AI, patient-specific risk scores) needs a regulatory assessment first.
 
 ## Changelog
+- **newclinic-v7 (10 Dec 2026):** vitals & lab trends (vitals.js), paediatric growth chart + vaccination card (growth.js), antenatal card (anc.js); all Rx-pad hooks copy every `_flag` from the previous hook so none is wrapped twice.
 - **newclinic-v6 (10 Dec 2026):** Print goes straight to the browser's print preview (same fix as SKINCARECLINIC clinic-v77).
 - **newclinic-v5 (10 Dec 2026):** specialty.js: activation code locks the specialty (18 specialties); followup.js gains specialty plan lists and fixed-date schedules (IAP vaccination, WHO ANC with EDD, postnatal, post-op, post-cataract).
 - **newclinic-v4 (10 Dec 2026):** followup.js (free follow-up reminders: due/missed lists, call and SMS links, follow-up plans on the Rx pad, follow-up rate); privacy notice mentions reminders; onDraw hooks keep each other's flags.

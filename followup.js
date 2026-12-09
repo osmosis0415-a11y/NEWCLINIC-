@@ -114,7 +114,7 @@ function onDraw(root,rx){var old=root.querySelector('#fuCard');if(old)old.remove
   sel.onchange=upd;ai.onchange=upd;upd()}
 function hook(){if(!window.RxPad)return false;var cur=RxPad.onDraw;if(cur&&cur._fu)return true;
   var f=function(root,rx,api){if(cur)try{cur(root,rx,api)}catch(e){console.warn(e)}try{onDraw(root,rx,api)}catch(e){console.warn('followup',e)}};
-  f._fu=1;if(cur){if(cur._rxal)f._rxal=1;if(cur._lrn)f._lrn=1}RxPad.onDraw=f;return true}
+  f._fu=1;if(cur)for(var k in cur)if(k.charAt(0)==='_')f[k]=1;RxPad.onDraw=f;return true}
 setTimeout(hook,80);setInterval(function(){if(window.RxPad&&RxPad.onDraw&&!RxPad.onDraw._fu)hook()},3000);
 
 /* ---------- share statuses between clinic devices (no names) ---------- */

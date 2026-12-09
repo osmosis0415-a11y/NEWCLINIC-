@@ -83,7 +83,7 @@ function onDraw(root,rx,api){
   paint()}
 
 function hook(){if(!window.RxPad)return false;if(RxPad.onDraw&&RxPad.onDraw._rxal)return true;var prev=RxPad.onDraw;
-  var f=function(root,rx,api){if(prev)try{prev(root,rx,api)}catch(e){console.warn('prev onDraw',e)}try{onDraw(root,rx,api)}catch(e){console.warn('rxalerts',e)}};f._rxal=1;if(prev){if(prev._lrn)f._lrn=1;if(prev._fu)f._fu=1}RxPad.onDraw=f;return true}
+  var f=function(root,rx,api){if(prev)try{prev(root,rx,api)}catch(e){console.warn('prev onDraw',e)}try{onDraw(root,rx,api)}catch(e){console.warn('rxalerts',e)}};f._rxal=1;if(prev)for(var k in prev)if(k.charAt(0)==='_')f[k]=1;RxPad.onDraw=f;return true}
 /* peddose.js may set RxPad.onDraw on DOMContentLoaded; chain after it. */
 function boot(){hook();setTimeout(hook,0)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,0)});else boot();
