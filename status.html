@@ -30,7 +30,7 @@ button.al{background:#f59e0b;color:#1f1300;margin-top:4px}button.al.on{backgroun
 <div id="app"></div>
 <div class="foot">Only token numbers are shown here. No names. · ఇక్కడ పేర్లు చూపబడవు.<br><a href="privacy.html">Privacy notice · గోప్యతా నోటీసు</a></div>
 </div>
-<script>
+<script src="ns.js"></script><script>
 'use strict';
 const P=new URLSearchParams(location.search), CID=(P.get('c')||'').replace(/[^A-Za-z0-9]/g,'');
 const DH=(P.get('d')||'').toLowerCase(), DB=/^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/.test(DH)?'https://'+DH:'';

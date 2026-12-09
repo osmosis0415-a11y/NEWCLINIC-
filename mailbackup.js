@@ -12,7 +12,7 @@
   function cfg() { var m = (S.cfg && S.cfg.mail) || {}; return { url: m.url || '', key: m.key || '', hour: m.hour == null ? 21 : +m.hour, on: !!m.on }; }
   function devName() { try { return localStorage.getItem('scc_device_name') || 'device'; } catch (e) { return 'device'; } }
   function ready() { return window.SCC_READY && HIST.A && HIST.R; }
-  function fname() { return 'SkinCareClinic_' + today() + '_' + devName().replace(/\W+/g, '_') + '.json'; }
+  function fname() { return 'NewClinic_' + today() + '_' + devName().replace(/\W+/g, '_') + '.json'; }
   function last() { try { return localStorage.getItem(LK) || ''; } catch (e) { return ''; } }
   function setLast(d) { try { localStorage.setItem(LK, d); } catch (e) {} }
   function summary() {
