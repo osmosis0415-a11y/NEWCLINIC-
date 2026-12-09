@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Processing Agreement</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="strict-origin"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"PJS";src:url("vendor/PlusJakartaSans.woff2") format("woff2");font-weight:200 800}
+*{box-sizing:border-box}body{margin:0;font-family:PJS,system-ui,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.55}
+.w{max-width:780px;margin:0 auto;padding:18px}.c{background:#fff;border-radius:16px;padding:22px 24px;box-shadow:0 4px 18px rgba(15,23,42,.08)}
+h1{font-size:1.35rem;margin:0 0 4px}h2{font-size:1rem;color:#0369a1;margin:18px 0 4px}p,li{font-size:.93rem;margin:5px 0}ol,ul{padding-left:22px}
+.v{color:#64748b;font-size:.82rem}.dr{background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:.85rem;margin:10px 0}
+.ph{background:#fef9c3;padding:0 3px;border-radius:3px}
+.bar{display:flex;gap:8px;justify-content:center;margin:14px 0}button,a.b{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;background:#0284c7;color:#fff;cursor:pointer;text-decoration:none}a.b{background:#e2e8f0;color:#0f172a}
+@media print{body{background:#fff}.bar,.dr{display:none}.c{box-shadow:none;padding:0}@page{size:A4;margin:14mm}}
+</style></head><body><div class="w"><div class="bar"><button onclick="print()">🖨 Print / save as PDF</button><a class="b" href="./">Back</a></div><div class="c">
+<div class="dr"><b>Draft template.</b> Have a lawyer review it, and replace every <span class="ph">[highlighted]</span> item, before you use it with a real clinic. Not legal advice.</div>
+<h1>Data Processing Agreement</h1><div class="v">Version 2026-12-v1 · Under Section 8(2) of the Digital Personal Data Protection Act, 2023 and Rule 6 of the DPDP Rules, 2025 · Between the clinic accepting it in the app (the "Clinic", <b>Data Fiduciary</b>) and <span class="ph">[Provider company name, CIN, registered address]</span> (the "Provider", <b>Data Processor</b>)</div>
+<h2>1. Subject and purpose</h2><p>The Provider processes personal data only to provide the clinic software and support to the Clinic, and only on the Clinic's documented instructions. These instructions are the software's normal functions, plus written requests from the Clinic.</p>
+<h2>2. Data and people covered</h2><p>Patients and their attendants: name, age, sex, mobile, place, visit and token details, diagnoses, prescriptions, fees, consent records. Clinic staff: names, roles, device names, activity logs.</p>
+<h2>3. Provider's obligations</h2><ol>
+<li><b>Purpose limitation:</b> no processing for any other purpose, including the Provider's own research, analytics, AI training, marketing or sale, unless the Clinic instructs it in writing and the law allows it.</li>
+<li><b>Confidentiality:</b> only authorised personnel bound by confidentiality may access data, and only when needed for support the Clinic requested.</li>
+<li><b>Security safeguards:</b> encryption of patient data on devices (AES-GCM) and of prescriptions in the cloud with the Clinic's key; PIN lockout; role-based logins; audit logs; Content-Security-Policy; access to cloud data limited to approved clinic logins; regular backups by the Clinic.</li>
+<li><b>Sub-processors:</b> Google LLC (Firebase Authentication and Realtime Database; region chosen by the Clinic's own project) and <span class="ph">[any others, e.g. AI provider, email]</span>. The Provider will give <span class="ph">[30]</span> days' notice before adding a sub-processor and bind it to equivalent obligations.</li>
+<li><b>Breaches:</b> the Provider will tell the Clinic without undue delay, and within <span class="ph">[24]</span> hours of becoming aware of a personal data breach affecting Clinic data, with the details needed for the Clinic's report to the Data Protection Board and to affected patients.</li>
+<li><b>Patient rights:</b> the software provides tools to find, export, correct and erase a patient's data; the Provider will assist with requests the tools cannot handle.</li>
+<li><b>Retention and deletion:</b> identities are removed after the retention period the Clinic sets (minimum 3 years). On termination the Provider deletes any Clinic data it holds within <span class="ph">[30]</span> days, after the Clinic has had the chance to export it, unless the law requires otherwise.</li>
+<li><b>Records and audits:</b> the Provider keeps records needed to show compliance and will answer the Clinic's reasonable audit questions once a year, or after a breach.</li>
+<li><b>Transfers outside India:</b> only to places not restricted by the Government of India under Section 16 of the Act. The cloud region is shown in the app (Admin → Privacy → Record of processing).</li></ol>
+<h2>4. Clinic's obligations</h2><p>The Clinic gives notices and obtains consent where required, keeps the privacy notice displayed, handles patient requests, maintains its breach register, and gives the Provider lawful instructions only.</p>
+<h2>5. Liability and term</h2><p>Liability follows the Terms of Service. This Agreement lasts as long as the Provider processes Clinic data.</p>
+<h2>Annex: technical and organisational measures (summary)</h2><ul>
+<li>Patient data encrypted at rest on each device; keys derived from staff PIN/password (PBKDF2) and wrapped per device.</li>
+<li>5 wrong PINs → increasing lockout; auto-lock after idle time; kiosk lock option.</li>
+<li>Lost or stolen device can be blocked from the cloud by the Admin.</li>
+<li>Cloud database rules allow access only to approved clinic logins; the public status page shows token numbers only.</li>
+<li>Consent recorded per visit; data export, correction and erasure tools; automatic retention clean-up; breach register.</li>
+<li>Audit log of logins, settings changes, exports, erasures and privacy actions.</li></ul>
+</div></div></body></html>

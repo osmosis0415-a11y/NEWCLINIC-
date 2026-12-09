@@ -1,0 +1,72 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "allowed": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "clinics": {
+      "$cid": {
+        ".read": "auth != null && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true))",
+        ".write": "auth != null && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true))",
+        ".validate": "newData.hasChildren(['day', 'rev', 'updatedAt'])"
+      }
+    },
+    "scc": {
+      "$cid": {
+        ".read": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true))",
+        ".write": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true)) && newData.exists()",
+        ".validate": "newData.hasChildren(['day', 'rev', 'updatedAt'])"
+      }
+    },
+    "pub": {
+      "$cid": {
+        ".read": true,
+        ".write": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true)) && newData.exists()",
+        ".validate": "newData.hasChildren(['day', 'updatedAt'])"
+      }
+    },
+    "rxs": {
+      "$cid": {
+        ".read": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true))",
+        "r": {
+          ".indexOn": [
+            "ts"
+          ],
+          "$rid": {
+            ".write": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true)) && (newData.exists() || data.child('ts').val() < now - 3888000000)"
+          }
+        },
+        "meta": {
+          ".write": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true)) && newData.exists()"
+        },
+        "dev": {
+          "$did": {
+            ".write": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true))"
+          }
+        },
+        "log": {
+          "$lid": {
+            ".write": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true)) && ((!data.exists() && newData.exists()) || (!newData.exists() && data.child('ts').val() < now - 34560000000))"
+          }
+        },
+        "blocked": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && !root.child('rxs').child($cid).child('blocked').child(auth.uid).exists() && (root.child('allowed').child(auth.uid).val() === $cid || (auth.uid === $cid && root.child('allowed').child(auth.uid).val() === true)) && auth.uid !== $uid"
+          }
+        }
+      }
+    },
+    "pair": {
+      "$id": {
+        ".read": true,
+        ".write": "auth != null && root.child('allowed').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['c', 'i', 'exp']) && newData.child('exp').isNumber() && newData.child('exp').val() <= now + 600000"
+      }
+    }
+  }
+}
