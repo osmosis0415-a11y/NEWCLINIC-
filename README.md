@@ -10,4 +10,4 @@ Setup for a new clinic: `docs/NEW_CLINIC_SETUP.md`.
 
 Draft legal texts (`terms.html`, `dpa.html`) must be reviewed by a lawyer before use with a paying clinic.
 
-© Provider. All rights reserved. Private repository.
+© Provider. All rights reserved. The code is visible in this repository but is not licensed for reuse.

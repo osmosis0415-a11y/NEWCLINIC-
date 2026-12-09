@@ -2,7 +2,7 @@
 
 Read this first in every coding session instead of the whole 200 KB `index.html`.
 
-Private repo `osmosis0415-a11y/NEWCLINIC` (branch `main`). Hosting: Firebase Hosting or any static host (the repo is private, so GitHub Pages needs a paid plan).
+Repo `osmosis0415-a11y/NEWCLINIC-` (branch `main`, currently public). Hosting: GitHub Pages (free while public) or Firebase Hosting.
 Forked from SKINCARECLINIC clinic-v75 on 10 Dec 2026. The live Skin Care Clinic site is separate and never changed from here.
 Rule: one feature per session; every release bumps the cache name in `sw.js` and adds a line to the changelog below.
 
