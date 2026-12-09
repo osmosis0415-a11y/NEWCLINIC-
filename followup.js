@@ -36,7 +36,8 @@ function items(){var out=[],seen={},R=recs();
   // newest prescription per patient wins: an older plan is replaced when the patient gets a new Rx
   var latest={};R.forEach(function(r){if(!r||!r.p||r.anon)return;var id=dig(r.p.phone)||up(r.p.name).trim();if(!id)return;if(!latest[id]||(r.date||'')>(latest[id].date||''))latest[id]=r});
   Object.keys(latest).forEach(function(id){var r=latest[id],dates=[];
-    if(r.fu&&r.fu.e>0&&r.fu.n>0){for(var k=1;k<=Math.min(r.fu.n,24);k++)dates.push(add(r.date,r.fu.e*k))}
+    if(r.fu&&r.fu.sch&&SCHED[r.fu.sch]&&r.fu.a){SCHED[r.fu.sch].off.forEach(function(o){var d=add(r.fu.a,o);if(d>r.date)dates.push(d)})}
+    else if(r.fu&&r.fu.e>0&&r.fu.n>0){for(var k=1;k<=Math.min(r.fu.n,24);k++)dates.push(add(r.date,r.fu.e*k))}
     else if(+r.review>0)dates.push(add(r.date,+r.review));
     dates.forEach(function(d,i){var key=r.id+'|'+d;if(seen[key])return;seen[key]=1;out.push({key:key,rx:r,id:id,due:d,seq:dates.length>1?(i+1)+'/'+dates.length:''})})});
   return out}
@@ -84,15 +85,33 @@ async function act(key,a,tab,ev){var F=FU(),f=F[key]=F[key]||{};
   f.s=a;f.ts=Date.now();save();log(a);Swal.close();setTimeout(function(){panel(tab)},120)}
 
 /* ---------- Rx pad: follow-up plan ---------- */
-var PLANS=[['','Review once (Review after)'],['7x4','Weekly × 4'],['14x6','Every 2 weeks × 6'],['28x6','Every 4 weeks × 6 (sessions)'],['30x6','Monthly × 6'],['30x12','Monthly × 12'],['90x4','Every 3 months × 4'],['180x4','Every 6 months × 4']];
+/* Fixed-date schedules (offered by specialty). Offsets in days from the anchor date.
+   Clinical schedules change: verify against the current IAP / WHO / clinic protocol. */
+var SCHED={
+ iap:{n:'Child vaccination visits (IAP schedule)',a:'Date of birth',off:[42,70,98,183,213,274,365,456,487,548,730,1460,1825,3650]},
+ anc:{n:'Antenatal visits (WHO 8 contacts)',a:'LMP (first day of last period)',off:[84,140,182,210,238,252,266,280]},
+ postnatal:{n:'Postnatal visits (day 3, 7, 42)',a:'Delivery date',off:[3,7,42]},
+ postop:{n:'Post-op checks (day 7, 14, 30)',a:'Surgery date',off:[7,14,30]},
+ cataract:{n:'Post-cataract checks (day 1, 7, 30)',a:'Surgery date',off:[1,7,30]}};
+window.FU_SCHED=SCHED;
+var PLANS_ALL=[['','Review once (Review after)'],['7x4','Weekly × 4'],['14x6','Every 2 weeks × 6'],['28x6','Every 4 weeks × 6 (sessions)'],['30x6','Monthly × 6'],['30x12','Monthly × 12'],['90x4','Every 3 months × 4'],['180x4','Every 6 months × 4'],['7x8','Weekly × 8'],['30x12','Monthly × 12']];
+function plans(){var sp=window.SPEC_PLANS,base=PLANS_ALL.filter(function(p,i,a){return a.findIndex(function(q){return q[0]===p[0]})===i});
+  var L=sp?base.filter(function(p){return p[0]===''||sp.indexOf(p[0])>=0}):base;
+  (window.SPEC_SCHED||[]).forEach(function(k){if(SCHED[k])L.push(['sch:'+k,SCHED[k].n])});return L}
 function onDraw(root,rx){var old=root.querySelector('#fuCard');if(old)old.remove();var rv=root.querySelector('#rxRv');if(!rv)return;
   var box=document.createElement('div');box.id='fuCard';box.style.cssText='margin-top:6px;font-size:13px';
-  var v=rx.fu?rx.fu.e+'x'+rx.fu.n:'';if(v&&!PLANS.some(function(p){return p[0]===v}))PLANS.push([v,'Every '+rx.fu.e+' days × '+rx.fu.n]);
-  box.innerHTML='<label style="font-weight:700">📅 Follow-up plan</label> <select id="fuPlan" style="min-height:36px">'+PLANS.map(function(p){return'<option value="'+p[0]+'"'+(p[0]===v?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select> <span class="muted" id="fuNext"></span>';
+  var P=plans(),v=rx.fu?(rx.fu.sch?'sch:'+rx.fu.sch:rx.fu.e+'x'+rx.fu.n):'';if(v&&!P.some(function(p){return p[0]===v}))P.push([v,rx.fu.sch?(SCHED[rx.fu.sch]||{}).n||v:'Every '+rx.fu.e+' days × '+rx.fu.n]);
+  box.innerHTML='<label style="font-weight:700">📅 Follow-up plan</label> <select id="fuPlan" style="min-height:36px;max-width:100%">'+P.map(function(p){return'<option value="'+p[0]+'"'+(p[0]===v?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select>'+
+    '<span id="fuAnc" style="display:none"> <label id="fuAL"></label> <input id="fuA" type="date" style="min-height:36px"></span> <span class="muted" id="fuNext"></span>';
   rv.parentNode.parentNode.insertBefore(box,rv.parentNode.nextSibling);
-  var sel=box.querySelector('#fuPlan'),nx=box.querySelector('#fuNext');
-  function upd(){var p=sel.value.split('x');if(sel.value){rx.fu={e:+p[0],n:+p[1]};nx.textContent='Next: '+show(add(rx.date||td(),+p[0]))}else{delete rx.fu;nx.textContent=''}}
-  sel.onchange=upd;upd()}
+  var sel=box.querySelector('#fuPlan'),nx=box.querySelector('#fuNext'),an=box.querySelector('#fuAnc'),ai=box.querySelector('#fuA');
+  if(rx.fu&&rx.fu.a)ai.value=rx.fu.a;
+  function upd(){var v=sel.value;an.style.display='none';
+    if(v.indexOf('sch:')===0){var k=v.slice(4),S_=SCHED[k];an.style.display='';box.querySelector('#fuAL').textContent=S_.a+':';if(!ai.value)ai.value=rx.date||td();
+      rx.fu={sch:k,a:ai.value};var nxt=S_.off.map(function(o){return add(ai.value,o)}).filter(function(d){return d>(rx.date||td())});
+      nx.textContent=(k==='anc'?'EDD '+show(add(ai.value,280))+' · ':'')+(nxt.length?'Next: '+show(nxt[0])+' ('+nxt.length+' visits)':'No visits left');return}
+    var p=v.split('x');if(v){rx.fu={e:+p[0],n:+p[1]};nx.textContent='Next: '+show(add(rx.date||td(),+p[0]))}else{delete rx.fu;nx.textContent=''}}
+  sel.onchange=upd;ai.onchange=upd;upd()}
 function hook(){if(!window.RxPad)return false;var cur=RxPad.onDraw;if(cur&&cur._fu)return true;
   var f=function(root,rx,api){if(cur)try{cur(root,rx,api)}catch(e){console.warn(e)}try{onDraw(root,rx,api)}catch(e){console.warn('followup',e)}};
   f._fu=1;if(cur){if(cur._rxal)f._rxal=1;if(cur._lrn)f._lrn=1}RxPad.onDraw=f;return true}

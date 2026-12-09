@@ -43,6 +43,8 @@ Use the **clinic's own Google account** if possible, so the clinic owns its data
 
 ## Part 2: First phone of the clinic (the Admin's phone)
 
+- **Activation (provider):** make the clinic's code in your private licence generator (clinic name, specialty, plan, expiry) and paste it on the first screen. Other phones get it automatically once the cloud is connected.
+
 0. Before go-live: the clinic owner accepts the **Terms & Data Processing Agreement** (shown at first Admin login, or Admin portal → 🔏 Privacy → 📜 Terms & DPA), and fills in the **privacy contact** (🔏 Privacy → ⚙ Consent & retention). Print the privacy notice for the reception wall.
 
 1. Open the app link. On first setup, set the **Admin PIN** and **finance password**, and write down the **recovery code**.
