@@ -109,16 +109,17 @@ function gate(){if(document.getElementById('spGate'))return;var g=document.creat
   g.style.cssText='position:fixed;inset:0;z-index:2000;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;padding:1rem;font-family:inherit';
   g.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:1.2rem;max-width:30rem;width:100%;padding:1.4rem;text-align:center">'+
    '<div style="font-size:2rem">🔐</div><h2 style="margin:.3rem 0">Activate this clinic</h2>'+
-   '<p style="font-size:.88rem;color:#475569">Paste the activation code from your software provider. It sets the clinic\'s specialty and plan.</p>'+
-   '<textarea id="spCode" rows="4" style="width:100%;border:1px solid #cbd5e1;border-radius:.8rem;padding:.6rem;font:inherit;font-size:.8rem" placeholder="Activation code"></textarea>'+
+   '<p style="font-size:.88rem;color:#475569">Type or paste the activation code from your software provider. It sets the clinic\'s specialty and plan.</p>'+
+   '<input id="spCode" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" style="width:100%;box-sizing:border-box;border:2px solid #0284c7;border-radius:.8rem;padding:.75rem;font:inherit;font-size:1.15rem;letter-spacing:.06em;text-align:center" placeholder="e.g. ORTH-XXXX-XXXX">'+
    '<div id="spErr" style="color:#b91c1c;font-size:.85rem;min-height:1.2rem;margin:.3rem 0"></div>'+
    '<button id="spGo" style="width:100%;border:0;border-radius:.9rem;padding:.8rem;background:#0284c7;color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer">Activate</button>'+
-   '<p style="font-size:.75rem;color:#64748b;margin-top:.7rem">Already activated on another phone of this clinic? Connect the cloud (Admin → ☁) and the activation comes across automatically.</p></div>';
-  document.body.appendChild(g);
+   '<p style="font-size:.75rem;color:#64748b;margin-top:.7rem">Another phone of the same clinic? Type the same code here.</p></div>';
+  document.body.appendChild(g);var inp=g.querySelector('#spCode');setTimeout(function(){try{inp.focus()}catch(e){}},50);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();g.querySelector('#spGo').click()}});
   g.querySelector('#spGo').onclick=async function(){var c=g.querySelector('#spCode').value,o=await verify(c);
     if(!o){g.querySelector('#spErr').textContent='This code is not valid. Check that it was copied completely.';return}
     LIC=o;store(o.code);g.remove();apply();try{L('Licence activated: '+o.s+' ('+o.i+')')}catch(e){}
-    try{Swal.fire({icon:'success',title:'Activated',html:'<b>'+esc(o.c)+'</b><br>'+esc(SPEC[o.s].n)+'<br><small>Plan: '+esc(o.t||'')+(o.e?' · valid till '+esc(o.e):' · no expiry')+'</small>'})}catch(e){}}}
+    window.SPEC_BUSY=1;try{await Swal.fire({icon:'success',title:'Activated',html:'<b>'+esc(o.c)+'</b><br>'+esc(SPEC[o.s].n)+'<br><small>Plan: '+esc(o.t||'')+(o.e?' · valid till '+esc(o.e):' · no expiry')+'</small>'})}catch(e){}window.SPEC_BUSY=0}}
 
 /* ---------- Admin: licence details ---------- */
 function about(){if(!LIC)return gate();var sp=SPEC[LIC.s];
