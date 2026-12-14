@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Provider · Licence codes</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;margin:0;padding:1rem;color:#0f172a}
+.c{background:#fff;max-width:34rem;margin:1rem auto;border-radius:1rem;padding:1.3rem}
+h1{font-size:1.25rem;margin:.2rem 0} .n{background:#e0f2fe;color:#075985;padding:.6rem;border-radius:.6rem;font-size:.82rem}
+label{display:block;font-size:.8rem;font-weight:700;margin:.8rem 0 .25rem}
+input,select,textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:.6rem;padding:.55rem;font:inherit}
+button{width:100%;margin-top:1rem;border:0;border-radius:.8rem;padding:.8rem;background:#0284c7;color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+button:disabled{background:#94a3b8;cursor:not-allowed} .s{font-size:.78rem;color:#64748b} #st{font-weight:700;margin-top:.4rem;font-size:.85rem}
+#form{display:none}
+</style></head><body><div class="c">
+<h1>🔐 Licence codes (provider only)</h1>
+<div class="n">This page holds <b>no key</b>. Load your private key file (<code>newclinic-signing-key.json</code>, or your <code>LICENCE-GENERATOR-PRIVATE.html</code>) to make codes. The key stays only in this tab's memory and is gone when you close it.</div>
+<label>Your private key file</label><input id="kf" type="file" accept=".json,.html,.htm,application/json,text/html">
+<div id="st"></div>
+<div id="form">
+<label>Clinic name</label><input id="c" placeholder="e.g. Sri Sai Ortho Clinic, Nizamabad">
+<label>Specialty</label><select id="s"><option value="derm">Dermatology</option><option value="gen">General Medicine / Family Physician</option><option value="peds">Paediatrics</option><option value="obg">Obstetrics & Gynaecology</option><option value="ortho" selected>Orthopaedics</option><option value="ent">ENT</option><option value="eye">Ophthalmology</option><option value="dental">Dentistry</option><option value="cardio">Cardiology</option><option value="diab">Diabetes & Endocrinology</option><option value="chest">Pulmonology / Chest</option><option value="psych">Psychiatry</option><option value="surg">General Surgery</option><option value="neuro">Neurology</option><option value="gastro">Gastroenterology</option><option value="uro">Urology</option><option value="nephro">Nephrology</option><option value="physio">Physiotherapy</option></select>
+<label>Plan</label><input id="t" value="Standard" placeholder="e.g. Free trial, Standard, Annual">
+<label>Valid till (leave empty = no expiry)</label><input id="e" type="date">
+<button id="go">Generate activation code</button>
+<label>Activation code</label><textarea id="out" rows="5" readonly></textarea>
+<button id="cp" style="background:#16a34a">Copy code</button>
+<p class="s" id="info"></p>
+<button id="fg" style="background:#b91c1c">Forget key now</button>
+</div>
+<p class="s">Codes are checked against the site's public key before they are shown, so a wrong key can't produce a bad code.</p>
+</div>
+<script>
+(function(){'use strict';
+/* public half of signing key 2 — must match PUBS[0] in specialty.js */
+var PUB={"kty": "EC", "x": "DCNxQ9oR-Vyxl5ySVPcUH6Wz6zXfRXs-vl3mAxyEfMs", "y": "ya04IhnYCvaVH-R2THSHvXnSpi_qtqqFTJccD5emHOM", "crv": "P-256"};
+var SK=null,PK=null;
+var $=function(i){return document.getElementById(i)};
+var b64u=function(s){return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+var td=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+var lid=function(){return'L'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase()};
+function st(t,ok){$('st').textContent=t;$('st').style.color=ok?'#15803d':'#b91c1c'}
+function pick(txt){var o=null;try{o=JSON.parse(txt)}catch(e){}
+  if(o&&o.jwk)return o.jwk; if(o&&o.d)return o;
+  var m=txt.match(/const PRIV=(\{[^;]*?\});/);if(m)try{return JSON.parse(m[1])}catch(e){}
+  return null}
+$('kf').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=async function(){var j=pick(String(r.result));$('kf').value='';
+    if(!j||!j.d){SK=null;$('form').style.display='none';st('This file does not contain a signing key.',0);return}
+    if(j.x!==PUB.x||j.y!==PUB.y){SK=null;$('form').style.display='none';st('This is not the current key for this site.',0);return}
+    try{SK=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:j.x,y:j.y,d:j.d},{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+      PK=PK||await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+      $('form').style.display='block';st('✓ Key loaded (key 2). Ready.',1)}catch(e){SK=null;st('Could not read the key.',0)}};
+  r.readAsText(f)};
+$('go').onclick=async function(){if(!SK)return;var c=$('c').value.trim();if(!c){alert('Enter the clinic name');return}
+  var o={c:c,s:$('s').value,t:$('t').value.trim(),i:lid(),d:td()};var e=$('e').value;if(e)o.e=e;
+  var raw=unescape(encodeURIComponent(JSON.stringify(o))),b=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);
+  var sig=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},SK,b));
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},PK,sig,b)){alert('Self-check failed; code not shown.');return}
+  var s='';for(var k=0;k<sig.length;k++)s+=String.fromCharCode(sig[k]);
+  $('out').value=b64u(raw)+'.'+b64u(s);
+  $('info').textContent='Licence '+o.i+' · '+$('s').selectedOptions[0].text+(e?' · valid till '+e:' · no expiry')+' · note this ID in your records.'};
+$('cp').onclick=function(){var t=$('out');t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value);else document.execCommand('copy')};
+$('fg').onclick=function(){SK=null;$('out').value='';$('form').style.display='none';st('Key forgotten.',1)};
+})();
+</script></body></html>
