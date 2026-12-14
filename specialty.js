@@ -20,7 +20,12 @@
 */
 (function(){
 'use strict';
-var PUB={"kty":"EC","x":"A25Sr5RBXMzCCWcprd_7ns6bwimOp7N18QZ2sTi4GIg","y":"crP5w98O--M5J2a-olbR5JxkKmrsLOlbP7iv0y_OO3Q","crv":"P-256"};
+/* Accepted signing keys. Key 2 (Dec 2026) is current; key 1 is kept so clinics activated
+   before the key change keep working. Never remove an old key while clinics still use its codes. */
+var PUBS=[
+ {"kty":"EC","x":"DCNxQ9oR-Vyxl5ySVPcUH6Wz6zXfRXs-vl3mAxyEfMs","y":"ya04IhnYCvaVH-R2THSHvXnSpi_qtqqFTJccD5emHOM","crv":"P-256"},
+ {"kty":"EC","x":"A25Sr5RBXMzCCWcprd_7ns6bwimOp7N18QZ2sTi4GIg","y":"crP5w98O--M5J2a-olbR5JxkKmrsLOlbP7iv0y_OO3Q","crv":"P-256"}
+];
 var GRACE=15;
 
 /* plans: 'days x times'; sched: fixed-date schedules defined in followup.js */
@@ -53,11 +58,12 @@ function td(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1)
 function add(k,n){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
-var KEY=null;
-function key(){return KEY||(KEY=crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']))}
+var KEYS=null;
+function keys(){return KEYS||(KEYS=Promise.all(PUBS.map(function(j){return crypto.subtle.importKey('jwk',j,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])})))}
 /* code = base64url(utf8 json) . base64url(signature, IEEE P1363) */
 async function verify(code){try{code=String(code||'').replace(/\s+/g,'');var p=code.split('.');if(p.length!==2)return null;
-  var raw=ub(p[0]),ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await key(),bytes(ub(p[1])),bytes(raw));if(!ok)return null;
+  var raw=ub(p[0]),sig=bytes(ub(p[1])),dat=bytes(raw),ks=await keys(),ok=false;
+  for(var i=0;i<ks.length&&!ok;i++)ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},ks[i],sig,dat);if(!ok)return null;
   var o=JSON.parse(decodeURIComponent(escape(raw)));if(!o||!SPEC[o.s])return null;o.code=code;return o}catch(e){return null}}
 window.LicenceVerify=verify;
 
