@@ -58,10 +58,17 @@ function td(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1)
 function add(k,n){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
+/* Simple department codes (DEPT-XXXX-XXXX), no expiry. Only their SHA-256 hashes are here;
+   the provider keeps the plain codes. Same client-side lock caveat as above. */
+var SIMPLE={"1c6d5c0807ef6845f6bac49b4b4c84f6dd441a298e85abed9c582f92ca03f9d4": "derm", "970a789bcfdd893bffaa7ae18fe8872c517e9cc6cfa278d29f050de1b7b98006": "gen", "58b14c550ec0b18d255ee43d82f3be0ca5f5b20c947c8d66e5154d33670afc1a": "peds", "e15429b8a1768532fa48b24a5bc8085c91e8bddf47005d0c43d9959b015b5b5d": "obg", "ed008a66c335d0eb56e82f0fdcca0d9c994ea168dae546ede9c57fd3f9995025": "ortho", "c620ef3f70bc515c5a94b28da8394e60b1f5533240fc48fb80a92788906a7e89": "ent", "e5469e72a60d1667963035c00ed3a0a226db14245d89ac6d9a982f72ce282fff": "eye", "6b060af6eb68d9dd3b100a2a230405d331c8e307920f1ecf5295df4e7289be7c": "dental", "479d7003b5e2c51803fcc9bda586c3d177990cb2e59247a5a916418a0369e970": "cardio", "40eb0761b980fdabc4f5250841ceca2653b17f26b49cc57482aff82759459b50": "diab", "be21026a72fd05415342855ad95f454028b99dc0d96104472da3fe638423335b": "chest", "767603c5442ababf79db0ca1d7a1c4d8ec8c6f0590ecc3eaab45487fe8fb0a08": "psych", "0c79c848723f44ac7efe2e1e7ce491b44c676779620e5be0f3dedc794db6e383": "surg", "5947efcd30767910b7ba797654c7d6096b384abe300ffd8c078710ec7300ab94": "neuro", "09144d95506de9cb881547cce7e5336db759b93ec08d6bfd244eff325b9967c3": "gastro", "19c6f1ee525dee84134137407be4f12f5521b3a759c4f1163393479144008384": "uro", "8a714ac3e14226b5346dcd0c268030b3fa3c3f0c121c9dfa9f3751909916d536": "nephro", "5d8c5a2f0574f5d2f7021158a9e6aa1b1ea7eeffa75ba8bfab0a36c4312141c0": "physio"};
+async function sha(t){var h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));return Array.prototype.map.call(h,function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+async function simple(code){var n=code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(n.length!==12)return null;var sp=SIMPLE[await sha('ncl1:'+n)];if(!sp)return null;
+  var nm='';try{nm=(S.cfg&&S.cfg.name)||''}catch(e){}
+  return{c:nm||'This clinic',s:sp,t:'Department code',i:n.slice(0,4)+'-'+n.slice(4,8)+'-'+n.slice(8),d:'',code:n.slice(0,4)+'-'+n.slice(4,8)+'-'+n.slice(8)}}
 var KEYS=null;
 function keys(){return KEYS||(KEYS=Promise.all(PUBS.map(function(j){return crypto.subtle.importKey('jwk',j,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])})))}
 /* code = base64url(utf8 json) . base64url(signature, IEEE P1363) */
-async function verify(code){try{code=String(code||'').replace(/\s+/g,'');var p=code.split('.');if(p.length!==2)return null;
+async function verify(code){try{code=String(code||'').replace(/\s+/g,'');var p=code.split('.');if(p.length===1)return await simple(code);if(p.length!==2)return null;
   var raw=ub(p[0]),sig=bytes(ub(p[1])),dat=bytes(raw),ks=await keys(),ok=false;
   for(var i=0;i<ks.length&&!ok;i++)ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},ks[i],sig,dat);if(!ok)return null;
   var o=JSON.parse(decodeURIComponent(escape(raw)));if(!o||!SPEC[o.s])return null;o.code=code;return o}catch(e){return null}}
